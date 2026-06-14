@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Ticket Booking System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+}
+
+header{
+    background:#111827;
+    padding:20px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+header h1{
+    color:#fbbf24;
+}
+
+.movies{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:25px;
+    padding:30px;
+}
+
+.card{
+    width:320px;
+    background:#1e293b;
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 4px 15px rgba(0,0,0,.4);
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-10px);
+}
+
+.card img{
+    width:100%;
+    height:420px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:15px;
+}
+
+.card-content h2{
+    margin-bottom:10px;
+}
+
+.card-content p{
+    color:#cbd5e1;
+    margin-bottom:15px;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#f59e0b;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#d97706;
+}
+
+.booking-section{
+    display:none;
+    max-width:900px;
+    margin:30px auto;
+    background:#1e293b;
+    padding:25px;
+    border-radius:15px;
+}
+
+.booking-section h2{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+select{
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    margin:15px 0;
+}
+
+.screen{
+    width:70%;
+    margin:20px auto;
+    padding:12px;
+    background:white;
+    color:black;
+    text-align:center;
+    border-radius:6px;
+    font-weight:bold;
+}
+
+.seats{
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+    gap:10px;
+}
+
+.seat{
+    background:#64748b;
+    text-align:center;
+    padding:15px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.seat.selected{
+    background:#22c55e;
+}
+
+.summary{
+    text-align:center;
+    margin-top:20px;
+}
+
+.ticket{
+    display:none;
+    margin-top:20px;
+    background:#0f172a;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+
+footer{
+    text-align:center;
+    padding:20px;
+    color:#94a3b8;
+}
+
+@media(max-width:768px){
+.seats{
+grid-template-columns:repeat(4,1fr);
+}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎬 Movie Ticket Booking System</h1>
+<p>Book Your Favorite Movie Tickets Online</p>
+</header>
+
+<section class="movies">
+
+<div class="card">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0MOa7XwI3mSN00AaP62Ex3Hvykr6KuFvhTl-o69lA-1y628L9CgajWNs9&s=10">
+<div class="card-content">
+<h2>Avengers Endgame</h2>
+<p>Action | Sci-Fi | ₹250</p>
+<button onclick="selectMovie('Avengers Endgame',250)">Book Now</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9emaFCIE9N3VlzgQc5HBSKPvfEomBcxMoUPShmrY9VyCiHsdqB_b7eR1Q&s=10">
+<div class="card-content">
+<h2>Spider-Man</h2>
+<p>Adventure | Fantasy | ₹220</p>
+<button onclick="selectMovie('Spider-Man',220)">Book Now</button>
+</div>
+</div>
+
+<div class="card">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3TF4ZVj5lElEuvg_HtQTJEFXvpzqv2gi-P86cU_HWP4QeCPnKyKDT-Fo&s=10">
+<div class="card-content">
+<h2>The Batman</h2>
+<p>Crime | Thriller | ₹200</p>
+<button onclick="selectMovie('The Batman',200)">Book Now</button>
+</div>
+</div>
+
+</section>
+
+<div class="booking-section" id="bookingSection">
+
+<h2 id="movieTitle"></h2>
+
+<label>Select Show Time</label>
+
+<select id="showTime">
+<option>10:00 AM</option>
+<option>1:00 PM</option>
+<option>4:00 PM</option>
+<option>7:00 PM</option>
+<option>10:00 PM</option>
+</select>
+
+<div class="screen">Select sets No.</div>
+
+<div class="seats" id="seats"></div>
+
+<div class="summary">
+<h3>Selected Seats: <span id="count">0</span></h3>
+<h3>Total Amount: ₹<span id="amount">0</span></h3>
+
+<button style="margin-top:15px;" onclick="confirmBooking()">
+Confirm Booking
+</button>
+</div>
+
+<div class="ticket" id="ticket"></div>
+
+</div>
+
+<footer>
+© 2026 Movie Ticket Booking Website
+</footer>
+
+<script>
+
+let selectedMovie="";
+let ticketPrice=0;
+let selectedSeats=[];
+
+const seatContainer=document.getElementById("seats");
+
+for(let i=1;i<=40;i++){
+
+let seat=document.createElement("div");
+seat.classList.add("seat");
+seat.innerText=i;
+
+seat.addEventListener("click",()=>{
+
+seat.classList.toggle("selected");
+
+let seatNo=seat.innerText;
+
+if(selectedSeats.includes(seatNo)){
+selectedSeats=selectedSeats.filter(
+s=>s!==seatNo
+);
+}else{
+selectedSeats.push(seatNo);
+}
+
+document.getElementById("count").innerText=
+selectedSeats.length;
+
+document.getElementById("amount").innerText=
+selectedSeats.length*ticketPrice;
+
+});
+
+seatContainer.appendChild(seat);
+}
+
+function selectMovie(movie,price){
+
+selectedMovie=movie;
+ticketPrice=price;
+selectedSeats=[];
+
+document.querySelectorAll(".seat").forEach(seat=>{
+seat.classList.remove("selected");
+});
+
+document.getElementById("count").innerText=0;
+document.getElementById("amount").innerText=0;
+
+document.getElementById("movieTitle").innerText=
+"Booking For: " + movie;
+
+document.getElementById("bookingSection").style.display=
+"block";
+
+window.scrollTo({
+top:document.getElementById("bookingSection").offsetTop,
+behavior:"smooth"
+});
+}
+
+function confirmBooking(){
+
+if(selectedSeats.length===0){
+alert("Please select at least one seat!");
+return;
+}
+
+let bookingId="MOV"+Math.floor(Math.random()*100000);
+
+let showTime=document.getElementById("showTime").value;
+
+document.getElementById("ticket").style.display="block";
+
+document.getElementById("ticket").innerHTML=`
+
+<h2>✅ Booking Successful</h2>
+<br>
+
+<p><strong>Booking ID:</strong> ${bookingId}</p>hai 
+<p><strong>Movie:</strong> ${selectedMovie}</p>
+<p><strong>Show Time:</strong> hai${showTime}</p>
+<p><strong>Seats:</strong> ${selectedSeats.join(", ")}</p>
+<p><strong>Total Paid:</strong> ₹${selectedSeats.length*ticketPrice}</p>
+
+<br>
+<h3 style="color:#22c55e;">🍿 Enjoy Your Movie!</h3>
+
+`;
+}
+
+</script>
+
+</body>
+</html>
